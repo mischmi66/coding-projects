@@ -3,31 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moderne To-Do Liste</title>
+    <title>YouTube-Stil To-Do Liste</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .completed {
             text-decoration: line-through;
-            color: #9CA3AF;
+            color: #AAAAAA;
         }
-        .dark-mode {
-            background-color: #1F2937;
+        body {
+            background-color: #0F0F0F;
+            color: #FFFFFF;
         }
-        .dark-mode .card {
-            background-color: #374151;
-            color: #F3F4F6;
+        .card {
+            background-color: #282828;
+            color: #FFFFFF;
         }
-        .dark-mode .task-item {
-            background-color: #4B5563;
-            border-color: #6B7280;
+        .task-item {
+            background-color: #202020;
+            border-color: #303030;
         }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen transition-colors duration-200">
+<body class="min-h-screen transition-colors duration-200">
     <div class="container mx-auto px-4 py-8">
-        <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 card">
+        <div class="max-w-md mx-auto rounded-xl shadow-md overflow-hidden p-6 card">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-bold text-gray-800">Meine Aufgaben</h1>
+                <h1 class="text-2xl font-bold text-[#FF0000]">Meine Aufgaben</h1>
                 <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-200 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -45,7 +46,7 @@
                 >
                 <button 
                     onclick="addTask()"
-                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-r-lg transition"
+                    class="bg-[#FF0000] hover:bg-[#CC0000] text-white px-4 py-2 rounded-r-lg transition"
                 >
                     Hinzufügen
                 </button>
@@ -90,7 +91,7 @@
             
             if (tasks.length === 0) {
                 taskList.innerHTML = `
-                    <li class="text-center py-4 text-gray-500">
+                    <li class="text-center py-4 text-[#AAAAAA]">
                         Keine Aufgaben vorhanden. Füge eine neue Aufgabe hinzu!
                     </li>
                 `;
@@ -109,7 +110,7 @@
                             type="checkbox" 
                             ${task.completed ? 'checked' : ''} 
                             onchange="toggleTask(${index})"
-                            class="h-5 w-5 text-blue-500 rounded mr-3 focus:ring-blue-500"
+                            class="h-5 w-5 text-[#FF0000] rounded mr-3 focus:ring-[#FF0000]"
                         >
                         <span class="${task.completed ? 'completed' : ''}">${task.text}</span>
                     </div>
