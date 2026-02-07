@@ -22,6 +22,35 @@
             background-color: #FFFFFF;
             border-color: #E5E7EB;
         }
+        
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background-color: #1F2937;
+            color: #F9FAFB;
+        }
+        body.dark-mode .card {
+            background-color: #374151;
+            color: #F9FAFB;
+        }
+        body.dark-mode .task-item {
+            background-color: #4B5563;
+            border-color: #6B7280;
+            color: #F9FAFB;
+        }
+        body.dark-mode .task-item.bg-gray-50 {
+            background-color: #6B7280;
+        }
+        body.dark-mode input[type="text"] {
+            background-color: #4B5563;
+            border-color: #6B7280;
+            color: #F9FAFB;
+        }
+        body.dark-mode input[type="text"]::placeholder {
+            color: #9CA3AF;
+        }
+        body.dark-mode .completed {
+            color: #6B7280;
+        }
     </style>
 </head>
 <body class="min-h-screen transition-colors duration-200">
@@ -30,8 +59,11 @@
             <div class="flex justify-between items-center mb-6">
                 <h1 class="text-2xl font-bold text-[#FF0000]">Meine Aufgaben</h1>
                 <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-200 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
                 </button>
             </div>
@@ -65,15 +97,30 @@
     <script>
         // Theme Handling
         const themeToggle = document.getElementById('themeToggle');
+        const moonIcon = document.getElementById('moonIcon');
+        const sunIcon = document.getElementById('sunIcon');
+        
+        function updateThemeIcon() {
+            if (document.body.classList.contains('dark-mode')) {
+                moonIcon.classList.add('hidden');
+                sunIcon.classList.remove('hidden');
+            } else {
+                moonIcon.classList.remove('hidden');
+                sunIcon.classList.add('hidden');
+            }
+        }
+        
         themeToggle.addEventListener('click', () => {
             document.body.classList.toggle('dark-mode');
             localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            updateThemeIcon();
         });
 
         // Initial Theme Check
         if (localStorage.getItem('darkMode') === 'true') {
             document.body.classList.add('dark-mode');
         }
+        updateThemeIcon();
 
         // Tasks aus LocalStorage laden
         let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
