@@ -1,14 +1,173 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="de">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.3">
-  <style type="text/css">
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderne To-Do Liste</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .completed {
+            text-decoration: line-through;
+            color: #9CA3AF;
+        }
+        .dark-mode {
+            background-color: #1F2937;
+        }
+        .dark-mode .card {
+            background-color: #374151;
+            color: #F3F4F6;
+        }
+        .dark-mode .task-item {
+            background-color: #4B5563;
+            border-color: #6B7280;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-gray-100 min-h-screen transition-colors duration-200">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 card">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Meine Aufgaben</h1>
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-200 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="flex mb-4">
+                <input 
+                    id="taskInput" 
+                    type="text" 
+                    placeholder="Neue Aufgabe eingeben..." 
+                    class="flex-grow px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    autocomplete="off"
+                >
+                <button 
+                    onclick="addTask()"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-r-lg transition"
+                >
+                    Hinzufügen
+                </button>
+            </div>
+
+            <div id="taskStatus" class="text-sm text-gray-500 mb-2"></div>
+            
+            <ul id="taskList" class="space-y-2">
+                <li class="text-center py-4 text-gray-500">
+                    Keine Aufgaben vorhanden. Füge eine neue Aufgabe hinzu!
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Theme Handling
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        });
+
+        // Initial Theme Check
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Tasks aus LocalStorage laden
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        
+        // Tasks rendern
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const taskStatus = document.getElementById('taskStatus');
+            taskList.innerHTML = '';
+            
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            
+            taskStatus.textContent = `${completedTasks} von ${totalTasks} Aufgaben erledigt`;
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <li class="text-center py-4 text-gray-500">
+                        Keine Aufgaben vorhanden. Füge eine neue Aufgabe hinzu!
+                    </li>
+                `;
+                return;
+            }
+            
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = `flex items-center justify-between p-3 rounded-lg task-item ${
+                    task.completed ? 'bg-gray-50' : 'bg-white'
+                } border transition`;
+                
+                li.innerHTML = `
+                    <div class="flex items-center flex-grow">
+                        <input 
+                            type="checkbox" 
+                            ${task.completed ? 'checked' : ''} 
+                            onchange="toggleTask(${index})"
+                            class="h-5 w-5 text-blue-500 rounded mr-3 focus:ring-blue-500"
+                        >
+                        <span class="${task.completed ? 'completed' : ''}">${task.text}</span>
+                    </div>
+                    <div class="flex space-x-2 ml-2">
+                        <button 
+                            onclick="deleteTask(${index})"
+                            class="text-red-500 hover:text-red-700 p-1 transition"
+                            aria-label="Aufgabe löschen"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+        
+        // Aufgabe hinzufügen
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                tasks.push({ text, completed: false });
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                input.value = '';
+                input.focus();
+                renderTasks();
+            }
+        }
+        
+        // Aufgabe als erledigt markieren
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+        
+        // Aufgabe löschen
+        function deleteTask(index) {
+            if (confirm('Möchten Sie diese Aufgabe wirklich löschen?')) {
+                tasks.splice(index, 1);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            }
+        }
+        
+        // Enter-Taste für die Eingabe
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+        
+        // Initiales Rendern
+        renderTasks();
+    </script>
 </body>
 </html>
