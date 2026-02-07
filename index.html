@@ -11,16 +11,16 @@
             color: #AAAAAA;
         }
         body {
-            background-color: #0F0F0F;
-            color: #FFFFFF;
+            background-color: #FFFFFF;
+            color: #000000;
         }
         .card {
-            background-color: #282828;
-            color: #FFFFFF;
+            background-color: #F8F9FA;
+            color: #000000;
         }
         .task-item {
-            background-color: #202020;
-            border-color: #303030;
+            background-color: #FFFFFF;
+            border-color: #E5E7EB;
         }
     </style>
 </head>
@@ -91,7 +91,7 @@
             
             if (tasks.length === 0) {
                 taskList.innerHTML = `
-                    <li class="text-center py-4 text-[#AAAAAA]">
+                    <li class="text-center py-4 text-gray-500">
                         Keine Aufgaben vorhanden. Füge eine neue Aufgabe hinzu!
                     </li>
                 `;
